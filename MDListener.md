@@ -14,6 +14,8 @@ MDListener帮助被观察者管理所有的观察者，并自动在观察者被�
 
 和NSNotificationCenter模式相比，MDListener可以通过泛型加协议的方式，规定观察必须实现一些方法。开发者在写观察者代码的时候，如果忘记实现这些方法，则编译器会报warning。另外，参数传递通过函数形参的方式传递，而不是NSDictionary。开发者在写观察者代码时，无需考虑NSDictionary的数据结构及其对应的业务含义。
 
+和KVO相比，MDListener不需要依赖属性即可完成观察者模式。当然，KVO也有其优势，即被观察者无需提供任何额外的代码即可被观察。
+
 ## 使用方法示例 (全部代码参见Demo中的单元测试用例TMDListener)
 
 ### Demo代码中的角色
