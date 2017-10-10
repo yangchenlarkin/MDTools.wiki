@@ -16,7 +16,7 @@ MDListener帮助被观察者管理所有的观察者，并自动在观察者被�
 
 ## 使用方法示例 (全部代码参见Demo中的单元测试用例TMDListener)
 
-### 角色
+### Demo代码中的角色
 
 TMDListener: 测试用例（观察者）
 
