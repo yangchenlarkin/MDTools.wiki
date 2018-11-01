@@ -346,7 +346,7 @@ MDTask与NSArray相关代码，使用NSArray的分类完成
 
 ## 4.2 API详细介绍
 
-### MArrayObjectTaskBlock
+#### MArrayObjectTaskBlock
 ```objective-c
 typedef void(^MArrayObjectTaskBlock)(MDTask * _Nonnull task, MDTaskFinish _Nonnull finish, id _Nonnull obj, NSUInteger idx);
 ```
@@ -357,7 +357,7 @@ finish：当前子任务的finishBlock，需要用户在处理完当前元素后
 obj：当前元素
 idx：当前元素的索引
 
-### 数组转taskGroup、taskList
+#### 数组转taskGroup、taskList
 
 ```objective-c
 - (MDTaskGroup *_Nullable)mdt_taskGroupWithObjectTask:(MArrayObjectTaskBlock _Nonnull)objectTask;
