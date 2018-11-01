@@ -106,3 +106,33 @@ typedef void (^MDTaskCancelBlock)(MDTask *task);
 # 2. MDTaskGroup
 ## 2.1 使用Demo
 
+#### 创建任务
+```objective-c
+//代码见测试用例MDTask/TMDTask.m
+
+- (void)testTaskGroup {
+    XCTestExpectation *expectation = [self expectationWithDescription:@""];
+    
+    MDTaskGroup *tg = [MDTaskGroup taskGroup];
+    [tg addTask:self.task1];
+    [tg addTask:self.task2];
+    /*
+    也可以写成：
+    MDTaskGroup *tg = [MDTaskGroup taskGroupWithTasks:self.task1, self.task2, nil];
+    这里最后的nil不能少
+    */
+    [tg runWithFinish:^(__kindof MDTask *task, BOOL succeed) {
+        [expectation fulfill];
+    }];
+    [self waitForExpectationsWithTimeout:3 handler:nil];
+}
+
+```
+
+## 1.2 API详细介绍
+
+#### 创建一个taskGroup
+```objective-c
++ (MDTaskGroup *)taskGroup;
++ (MTaskGroup *)taskGroupWithTasks:(MTask *)task, ...;
+```
