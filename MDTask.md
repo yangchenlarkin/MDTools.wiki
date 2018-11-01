@@ -261,3 +261,105 @@ MDTaskList是一组task的顺序集合，运行顺序为先添加的先执行，
 1. 如果执行一个空的taskList，将会直接回调finish方法，并且结束状态是成功
 2. 如果taskList中某个子任务，经过重试之后，仍然失败，会触发这个taskList会失败
 3. 如果taskList中某个子任务，经过重试之后，仍然失败，会调用这个taskList中所有子任务调用cancelBlock
+
+
+
+# 4. MDTask与NSArray
+MDTask与NSArray相关代码，使用NSArray的分类完成
+此分类提供了两个方法，可以将NSArray的每个元素转成子任务，并且将子任务合并成taskGroup或者taskList，taskList的执行顺序和NSArray的顺序相同。
+
+## 4.1 使用示例
+NSArray转MDTaskGroup:
+```objective-c
+//代码见测试用例MDTask/TMDTasks.m
+
+- (void)testArrayGroup {
+    XCTestExpectation *expectation = [self expectationWithDescription:@""];
+    NSArray *array = @[
+                       @"0",
+                       @"1",
+                       @"2",
+                       @"3",
+                       @"4",
+                       @"5",
+                       @"6",
+                       @"7",
+                       @"8",
+                       @"9",
+                       ];
+    NSMutableArray *result = [NSMutableArray arrayWithCapacity:array.count];
+    MDTaskGroup *tg = [array lt_taskGroupWithObjectTask:^(MDTask * _Nonnull task, MDTaskFinish  _Nonnull finish, NSString *obj, NSUInteger idx) {
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+            NSLog(@"task: %@", obj);
+            [result addObject:[obj stringByAppendingString:[@(idx) stringValue]]];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                finish(task, YES);
+            });
+        });
+    }];
+    
+    [tg runWithFinish:^(__kindof MDTask *task, BOOL succeed) {
+        NSLog(@"%@", result);
+        [expectation fulfill];
+    }];
+    
+    [self waitForExpectationsWithTimeout:3 handler:nil];
+}
+```
+
+NSArray转MDTaskList:
+```objective-c
+//代码见测试用例MDTask/TMDTasks.m
+- (void)testArrayList {
+    XCTestExpectation *expectation = [self expectationWithDescription:@""];
+    NSArray *array = @[
+                       @"0",
+                       @"1",
+                       @"2",
+                       @"3",
+                       @"4",
+                       @"5",
+                       @"6",
+                       @"7",
+                       @"8",
+                       @"9",
+                       ];
+    NSMutableArray *result = [NSMutableArray arrayWithCapacity:array.count];
+    MDTaskList *tg = [array lt_taskListWithObjectTask:^(MDTask * _Nonnull task, MDTaskFinish  _Nonnull finish, NSString *obj, NSUInteger idx) {
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+            NSLog(@"task: %@", obj);
+            [result addObject:[obj stringByAppendingString:[@(idx) stringValue]]];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                finish(task, YES);
+            });
+        });
+    }];
+    
+    [tg runWithFinish:^(__kindof MDTask *task, BOOL succeed) {
+        NSLog(@"%@", result);
+        [expectation fulfill];
+    }];
+    
+    [self waitForExpectationsWithTimeout:3 handler:nil];
+}
+```
+
+## 4.2 API详细介绍
+
+### MArrayObjectTaskBlock
+```objective-c
+typedef void(^MArrayObjectTaskBlock)(MDTask * _Nonnull task, MDTaskFinish _Nonnull finish, id _Nonnull obj, NSUInteger idx);
+```
+
+MArrayObjectTaskBlock由使用者提供，此block会针对数组中的每个元素进行回调，使用者需要在这里写针对每个元素的处理任务
+task：当前子任务
+finish：当前子任务的finishBlock，需要用户在处理完当前元素后手动调用
+obj：当前元素
+idx：当前元素的索引
+
+### 数组转taskGroup、taskList
+
+```objective-c
+- (MDTaskGroup *_Nullable)mdt_taskGroupWithObjectTask:(MArrayObjectTaskBlock _Nonnull)objectTask;
+- (MDTaskList *_Nonnull)mdt_taskListWithObjectTask:(MArrayObjectTaskBlock _Nonnull)objectTask;
+```
