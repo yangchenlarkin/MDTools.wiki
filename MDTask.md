@@ -87,10 +87,10 @@ typedef void (^MDTaskFinish)(__kindof MDTask *task, BOOL succeed);
 #### failBlock
 ```objective-c
 /*
-当任务执行体中，用户调用finish(task, NO)时，会导致当前任务失败，此时还不会调用最后的finish(task, NO)方法，而会首先回调failBlock；
-此回调会传入当前task、已重试次数、和重试方法retry；
-调用retry(YES)会重试此任务，调用retry(NO)终止任务，此时任务才会真正失败，进入到finish方法。
-*/
+ * 当任务执行体中，用户调用finish(task, NO)时，会导致当前任务失败，此时还不会调用最后的finish(task, NO)方法，而会首先回调failBlock；
+ * 此回调会传入当前task、已重试次数、和重试方法retry；
+ * 调用retry(YES)会重试此任务，调用retry(NO)终止任务，此时任务才会真正失败，进入到finish方法。
+ */
 typedef void (^MDTaskFailBlock)(MDTask *task, NSUInteger tryCount, void (^retry)(BOOL retry));
 ```
 #### cancelBlock
