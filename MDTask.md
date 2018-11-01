@@ -104,11 +104,34 @@ typedef void (^MDTaskCancelBlock)(MDTask *task);
 
 
 # 2. MDTaskGroup
+MDTaskGroup是一组task的集合，运行没有先后顺序之分，如果子任务是异步执行完成的，那么所有task将会并发执行。
+
+如下面Demo中的task1和task2，都是用GCD延迟了1秒后finish，taskGroup并发组合了task1和task2，那么这个taskGroup也将会在1秒后执行完毕。
 ## 2.1 使用示例
 
-#### 创建任务
+#### 创建、执行任务
 ```objective-c
 //代码见测试用例MDTask/TMDTask.m
+
+
+- (void)setUp {
+    [super setUp];
+//...
+    self.task1 = [MDTask task:^(MDTask *task, MDTaskFinish finish) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            NSLog(@"t1 finish");
+            finish(task, YES);
+        });
+    }];
+    
+    self.task2 = [MDTask task:^(MDTask *task, MDTaskFinish finish) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            NSLog(@"t2 finish");
+            finish(task, YES);
+        });
+    }];
+//...
+}
 
 - (void)testTaskGroup {
     XCTestExpectation *expectation = [self expectationWithDescription:@""];
