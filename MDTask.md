@@ -133,6 +133,24 @@ typedef void (^MDTaskCancelBlock)(MDTask *task);
 
 #### 创建一个taskGroup
 ```objective-c
+//创建一个空的taskGroup
 + (MDTaskGroup *)taskGroup;
+//创建一个空的taskGroup，并在其中添加一些子任务
 + (MTaskGroup *)taskGroupWithTasks:(MTask *)task, ...;
+```
+
+#### 为taskGroup添加子任务
+```objective-c
+//使用taskBlock创建子task，然后添加到taskGroup中
+- (BOOL)addTaskBlock:(MDTaskBlock)taskBlock;
+//task可以是 MDTask、MDTaskGroup、MDTaskList
+- (BOOL)addTask:(__kindof MDTask *)task;
+```
+
+#### 移除所有task
+```objective-c
+/*
+如果调用此方法时，task正在运行，那么会等到运行结束时，移除所有子任务
+ */
+- (void)removeTasks;
 ```
