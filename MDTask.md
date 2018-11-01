@@ -269,7 +269,7 @@ MDTask与NSArray相关代码，使用NSArray的分类完成
 此分类提供了两个方法，可以将NSArray的每个元素转成子任务，并且将子任务合并成taskGroup或者taskList，taskList的执行顺序和NSArray的顺序相同。
 
 ## 4.1 使用示例
-NSArray转MDTaskGroup:
+#### NSArray转MDTaskGroup:
 ```objective-c
 //代码见测试用例MDTask/TMDTasks.m
 
@@ -307,7 +307,7 @@ NSArray转MDTaskGroup:
 }
 ```
 
-NSArray转MDTaskList:
+#### NSArray转MDTaskList:
 ```objective-c
 //代码见测试用例MDTask/TMDTasks.m
 - (void)testArrayList {
@@ -371,7 +371,7 @@ MDTask与NSDictionary相关代码，使用NSDictionary的分类完成
 
 ## 5.1 使用示例
 
-NSDictionary转MDTaskGroup:
+#### NSDictionary转MDTaskGroup:
 ```objective-c
 //代码见测试用例MDTask/TMDTasks.m
 
@@ -408,7 +408,7 @@ NSDictionary转MDTaskGroup:
 }
 ```
 
-NSDictionary转MDTaskList:
+#### NSDictionary转MDTaskList:
 ```objective-c
 //代码见测试用例MDTask/TMDTasks.m
 - (void)testDictionaryList {
@@ -445,7 +445,7 @@ NSDictionary转MDTaskList:
 ```
 
 ## 5.2 API详细介绍
-MDictionaryKeyObjectTaskBlock
+#### MDictionaryKeyObjectTaskBlock
 ```objective-c
 typedef void(^MDictionaryKeyObjectTaskBlock)(MDTask * _Nonnull task, MDTaskFinish _Nonnull finish, id _Nonnull key, id _Nonnull obj);
 ```
@@ -455,7 +455,7 @@ finish：当前子任务的finishBlock，需要用户在处理完当前元素后
 key: 当前元素的key
 obj：当前元素
 
-MDictionaryIdxKeyObjectTaskBlock
+#### MDictionaryIdxKeyObjectTaskBlock
 ```objective-c
 typedef void(^MDictionaryIdxKeyObjectTaskBlock)(MDTask * _Nonnull task, MDTaskFinish _Nonnull finish, id _Nonnull key, id _Nonnull obj, NSUInteger idx);
 ```
@@ -466,7 +466,7 @@ key: 当前元素的key
 obj：当前元素
 idx：当前元素的key在[NSDictionary allKeys]数组中的索引
 
-字典转taskGroup、taskList
+#### 字典转taskGroup、taskList
 ```objective-c
 - (MDTaskGroup *_Nullable)mdt_taskGroupWithObjectTask:(MDictionaryKeyObjectTaskBlock _Nonnull)objectTask;
 - (MDTaskList *_Nonnull)mdt_taskListWithObjectTask:(MDictionaryIdxKeyObjectTaskBlock _Nonnull)objectTask;
@@ -479,20 +479,20 @@ MDTask与NSSet相关代码，使用NSSet的分类完成
 
 ## 6.1 使用示例
 
-NSDictionary转MDTaskGroup:
+#### NSDictionary转MDTaskGroup:
 ```objective-c
 //代码见测试用例MDTask/TMDTasks.m
 //TODO
 ```
 
-NSDictionary转MDTaskList:
+#### NSDictionary转MDTaskList:
 ```objective-c
 //代码见测试用例MDTask/TMDTasks.m
 //TODO
 ```
 
 ## 6.2 API详细介绍
-MSetObjectTaskBlock
+#### MSetObjectTaskBlock
 ```objective-c
 typedef void(^MSetObjectTaskBlock)(MDTask * _Nonnull task, MDTaskFinish _Nonnull finish, id _Nonnull obj);
 ```
@@ -501,7 +501,7 @@ task：当前子任务
 finish：当前子任务的finishBlock，需要用户在处理完当前元素后手动调用
 obj：当前元素
 
-MSetIdxObjectTaskBlock
+#### MSetIdxObjectTaskBlock
 ```objective-c
 typedef void(^MSetIdxObjectTaskBlock)(MDTask * _Nonnull task, MDTaskFinish _Nonnull finish, id _Nonnull obj, NSUInteger idx);
 ```
@@ -511,7 +511,7 @@ finish：当前子任务的finishBlock，需要用户在处理完当前元素后
 obj：当前元素
 idx：当前元素的key在[NSSet allObjects]数组中的索引
 
-集合转taskGroup、taskList
+#### 集合转taskGroup、taskList
 ```objective-c
 - (MDTaskGroup *_Nullable)mdt_taskGroupWithObjectTask:(MSetObjectTaskBlock _Nonnull)objectTask;
 - (MDTaskList *_Nonnull)mdt_taskListWithObjectTask:(MSetIdxObjectTaskBlock _Nonnull)objectTask;
