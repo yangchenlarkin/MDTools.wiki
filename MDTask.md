@@ -5,6 +5,7 @@ MDTask 是一款任务管理工具。可以对任务进行并发、顺序执行�
 ## 1.1 使用Demo
 #### 创建任务
 ```objective-c
+//代码见测试用例MDTask/TMDTask.m
 - (void)setUp {
     [super setUp];
 //...
@@ -19,6 +20,7 @@ MDTask 是一款任务管理工具。可以对任务进行并发、顺序执行�
 ```
 #### 执行任务
 ```objective-c
+//代码见测试用例MDTask/TMDTask.m
 - (void)testTask {
     XCTestExpectation *expectation = [self expectationWithDescription:@""];
 //...
@@ -27,6 +29,31 @@ MDTask 是一款任务管理工具。可以对任务进行并发、顺序执行�
     }];
 //...
     [self waitForExpectationsWithTimeout:3 handler:nil];
+}
+```
+
+#### 任务被取消
+```objective-c
+//目前只有在任务组中，某一个任务失败后，其他同级任务才会被取消。因此任务被取消的情况，会在后续任务组的介绍中举例。
+```
+
+#### 任务失败重试
+```objective-c
+//代码见测试用例MDTask/TMDTaskRetry.m
+- (void)testRetryTask {
+//...
+    MDTask *task1 = [MDTask task:^(MDTask *task, MDTaskFinish finish) {
+        //...
+    }
+                   cancelBlock:NULL
+                 taskFailBlock:^(MDTask *task, NSUInteger tryCount, void (^retry)(BOOL retry)) {
+                     if (tryCount > 1) {
+                         retry(NO);
+                     } else {
+                         retry(YES);
+                     }
+                 }];
+//...
 }
 ```
 
@@ -74,3 +101,8 @@ typedef void (^MDTaskFailBlock)(MDTask *task, NSUInteger tryCount, void (^retry)
 */
 typedef void (^MDTaskCancelBlock)(MDTask *task);
 ```
+
+
+# 2. MDTaskGroup
+## 2.1 使用Demo
+
