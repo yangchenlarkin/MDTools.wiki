@@ -515,13 +515,70 @@ MDTask与NSSet相关代码，使用NSSet的分类完成
 #### NSDictionary转MDTaskGroup:
 ```objective-c
 //代码见测试用例MDTask/TMDTasks.m
-//TODO
+- (void)testSetGroup {
+    XCTestExpectation *expectation = [self expectationWithDescription:@""];
+    NSSet *set = [NSSet setWithObjects:
+                  @"0",
+                  @"1",
+                  @"2",
+                  @"3",
+                  @"4",
+                  @"5",
+                  @"6",
+                  @"7",
+                  @"8",
+                  @"9", nil];
+    NSMutableSet *result = [NSMutableSet setWithCapacity:set.count];
+    
+    MDTaskGroup *tg = [set md_taskGroupWithObjectTask:^(MDTask * _Nonnull task, MDTaskFinish  _Nonnull finish, NSString * _Nonnull obj) {
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+            [result addObject:[obj stringByAppendingString:@"hello"]];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                finish(task, YES);
+            });
+        });
+    }];
+    
+    [tg runWithFinish:^(__kindof MDTask *task, BOOL succeed) {
+        NSLog(@"%@", result);
+        [expectation fulfill];
+    }];
+    
+    [self waitForExpectationsWithTimeout:3 handler:nil];
+}
 ```
 
 #### NSDictionary转MDTaskList:
 ```objective-c
 //代码见测试用例MDTask/TMDTasks.m
-//TODO
+- (void)testSetList {
+    XCTestExpectation *expectation = [self expectationWithDescription:@""];
+    NSSet *set = [NSSet setWithObjects:
+                  @"0",
+                  @"1",
+                  @"2",
+                  @"3",
+                  @"4",
+                  @"5",
+                  @"6",
+                  @"7",
+                  @"8",
+                  @"9", nil];
+    NSMutableSet *result = [NSMutableSet setWithCapacity:set.count];
+    MDTaskList *tl = [set md_taskListWithObjectTask:^(MDTask * _Nonnull task, MDTaskFinish  _Nonnull finish, id  _Nonnull obj, NSUInteger idx) {
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+            [result addObject:[obj stringByAppendingString:[@(idx) stringValue]]];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                finish(task, YES);
+            });
+        });
+    }];
+    [tl runWithFinish:^(__kindof MDTask *task, BOOL succeed) {
+        NSLog(@"%@", result);
+        [expectation fulfill];
+    }];
+    [self waitForExpectationsWithTimeout:3 handler:nil];
+}
 ```
 
 ## 6.2 API详细介绍
