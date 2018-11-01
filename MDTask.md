@@ -96,7 +96,8 @@ typedef void (^MDTaskFailBlock)(MDTask *task, NSUInteger tryCount, void (^retry)
 #### cancelBlock
 ```objective-c
 /*
-此任务并没有失败，而是执行过程中，由于其他原因被取消时，会回调cancelBlock，在这个block中写一些此任务的清理代码，如取消网络接口调用、终止图像处理、结束背景音乐播放等。
+此任务执行过程中，由于某些原因被取消时，会回调cancelBlock。取消原因往往是任务组中有些任务失败，导致任务组已经失败，从而任务组中所有任务都无需继续执行。
+在这个block中写一些此任务的清理代码，如取消网络接口调用、终止图像处理、结束背景音乐播放等。
 此方法在任务组合中比较有用。
 */
 typedef void (^MDTaskCancelBlock)(MDTask *task);
@@ -104,7 +105,7 @@ typedef void (^MDTaskCancelBlock)(MDTask *task);
 
 
 # 2. MDTaskGroup
-MDTaskGroup是一组task的集合，运行没有先后顺序之分，如果子任务是异步执行完成的，那么所有task将会并发执行。
+MDTaskGroup是一组task的无序集合，运行没有先后顺序之分，如果子任务是异步执行完成的，那么所有task将会并发执行。
 
 如下面Demo中的task1和task2，都是用GCD延迟了1秒后finish，taskGroup并发组合了task1和task2，那么这个taskGroup也将会在1秒后执行完毕。
 ## 2.1 使用示例
@@ -152,14 +153,14 @@ MDTaskGroup是一组task的集合，运行没有先后顺序之分，如果子�
 
 ```
 
-## 1.2 API详细介绍
+## 2.2 API详细介绍
 
 #### 创建一个taskGroup
 ```objective-c
 //创建一个空的taskGroup
 + (MDTaskGroup *)taskGroup;
 //创建一个空的taskGroup，并在其中添加一些子任务
-+ (MTaskGroup *)taskGroupWithTasks:(MTask *)task, ...;
++ (MDTaskGroup *)taskGroupWithTasks:(MDTask *)task, ...;
 ```
 
 #### 为taskGroup添加子任务
@@ -177,3 +178,86 @@ MDTaskGroup是一组task的集合，运行没有先后顺序之分，如果子�
  */
 - (void)removeTasks;
 ```
+
+## 2.3 注意事项
+1. 如果执行一个空的taskGroup，将会直接回调finish方法，并且结束状态是成功
+2. 如果taskGroup中某个子任务，经过重试之后，仍然失败，会触发这个taskGroup会失败
+3. 如果taskGroup中某个子任务，经过重试之后，仍然失败，会调用这个taskGroup中所有子任务调用cancelBlock
+
+
+
+# 3. MDTaskList
+MDTaskList是一组task的顺序集合，运行顺序为先添加的先执行，执行完毕，且结束状态为成功，才会继续执行下一个子任务。
+
+如下面Demo中的task1和task2，都是用GCD延迟了1秒后finish，taskList顺序组合了task1和task2，那么将会首先执行task1，1秒后task1成功后，才开始执行task2，因此这个taskList将会在2秒后执行完毕。
+
+## 3.1 使用示例
+
+#### 创建、执行任务
+```objective-c
+//代码见测试用例MDTask/TMDTask.m
+
+
+- (void)setUp {
+    [super setUp];
+//...
+    self.task1 = [MDTask task:^(MDTask *task, MDTaskFinish finish) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            NSLog(@"t1 finish");
+            finish(task, YES);
+        });
+    }];
+    
+    self.task2 = [MDTask task:^(MDTask *task, MDTaskFinish finish) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            NSLog(@"t2 finish");
+            finish(task, YES);
+        });
+    }];
+//...
+}
+
+- (void)testTaskList {
+    XCTestExpectation *expectation = [self expectationWithDescription:@""];
+    
+    MDTaskList *tl = [MDTaskList taskList];
+    [tl addTask:self.task1];
+    [tl addTask:self.task2];
+    [tl runWithFinish:^(__kindof MDTask *task, BOOL succeed) {
+        [expectation fulfill];
+    }];
+    [self waitForExpectationsWithTimeout:3 handler:nil];
+}
+
+```
+
+## 3.2 API详细介绍
+
+#### 创建一个taskList
+```objective-c
+//创建一个空的taskGroup
++ (MDTaskList *)taskList;
+//创建一个空的taskList，并在其中添加一些子任务
++ (MDTaskList *)taskListWithTasks:(MDTask *)task, ...;
+```
+
+#### 为taskList添加子任务
+```objective-c
+//使用taskBlock创建子task，然后添加到taskGroup中
+- (BOOL)addTaskBlock:(MDTaskBlock)taskBlock;
+//task可以是 MDTask、MDTaskGroup、MDTaskList
+- (BOOL)addTask:(__kindof MDTask *)task;
+```
+
+#### 移除所有task
+```objective-c
+/*
+如果调用此方法时，task正在运行，那么会等到运行结束时，移除所有子任务
+ */
+- (void)removeTasks;
+```
+
+## 3.3 注意事项
+1. 如果执行一个空的taskList，将会直接回调finish方法，并且结束状态是成功
+2. 如果taskList中某个子任务，经过重试之后，仍然失败，会触发这个taskList会失败
+3. 如果taskList中某个子任务，经过重试之后，仍然失败，会调用这个taskList中所有子任务调用cancelBlock
