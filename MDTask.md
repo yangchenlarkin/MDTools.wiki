@@ -71,17 +71,17 @@ MDTask 是一款任务管理工具。可以对任务进行并发、顺序执行�
 #### taskBlock
 ```objective-c
 /*
-任务执行体，在这个block中写具体的任务代码，如网络接口调用、图像处理、播放背景音乐等任务。
-在这个block中，需要在任务结束时手动调用finishBlock，并且传入task和结束原因（成功或者失败，为BOOL值）。
-*/
+ * 任务执行体，在这个block中写具体的任务代码，如网络接口调用、图像处理、播放背景音乐等任务。
+ * 在这个block中，需要在任务结束时手动调用finishBlock，并且传入task和结束原因（成功或者失败，为BOOL值）。
+ */
 typedef void (^MDTaskBlock)(MDTask *task, MDTaskFinish finish);
 ```
 #### finishBlock
 ```objective-c
 /*
-finish block 是任务结束时的回调方法，也是任务执行体中需要用户手动调用的方法。
-task为当前任务，succeed为任务结束原因（成功或者失败）
-*/
+ * finish block 是任务结束时的回调方法，也是任务执行体中需要用户手动调用的方法。
+ * task为当前任务，succeed为任务结束原因（成功或者失败）
+ */
 typedef void (^MDTaskFinish)(__kindof MDTask *task, BOOL succeed);
 ```
 #### failBlock
@@ -96,10 +96,10 @@ typedef void (^MDTaskFailBlock)(MDTask *task, NSUInteger tryCount, void (^retry)
 #### cancelBlock
 ```objective-c
 /*
-此任务执行过程中，由于某些原因被取消时，会回调cancelBlock。取消原因往往是任务组中有些任务失败，导致任务组已经失败，从而任务组中所有任务都无需继续执行。
-在这个block中写一些此任务的清理代码，如取消网络接口调用、终止图像处理、结束背景音乐播放等。
-此方法在任务组合中比较有用。
-*/
+ * 此任务执行过程中，由于某些原因被取消时，会回调cancelBlock。取消原因往往是任务组中有些任务失败，导致任务组已经失败，从而任务组中所有任务都无需继续执行。
+ * 在这个block中写一些此任务的清理代码，如取消网络接口调用、终止图像处理、结束背景音乐播放等。
+ * 此方法在任务组合中比较有用。
+ */
 typedef void (^MDTaskCancelBlock)(MDTask *task);
 ```
 
@@ -141,10 +141,10 @@ MDTaskGroup是一组task的无序集合，运行没有先后顺序之分，如�
     [tg addTask:self.task1];
     [tg addTask:self.task2];
     /*
-    也可以写成：
-    MDTaskGroup *tg = [MDTaskGroup taskGroupWithTasks:self.task1, self.task2, nil];
-    这里最后的nil不能少
-    */
+     * 也可以写成：
+     * MDTaskGroup *tg = [MDTaskGroup taskGroupWithTasks:self.task1, self.task2, nil];
+     * 这里最后的nil不能少
+     */
     [tg runWithFinish:^(__kindof MDTask *task, BOOL succeed) {
         [expectation fulfill];
     }];
@@ -174,7 +174,7 @@ MDTaskGroup是一组task的无序集合，运行没有先后顺序之分，如�
 #### 移除所有task
 ```objective-c
 /*
-如果调用此方法时，task正在运行，那么会等到运行结束时，移除所有子任务
+ * 如果调用此方法时，task正在运行，那么会等到运行结束时，移除所有子任务
  */
 - (void)removeTasks;
 ```
@@ -252,7 +252,7 @@ MDTaskList是一组task的顺序集合，运行顺序为先添加的先执行，
 #### 移除所有task
 ```objective-c
 /*
-如果调用此方法时，task正在运行，那么会等到运行结束时，移除所有子任务
+ * 如果调用此方法时，task正在运行，那么会等到运行结束时，移除所有子任务
  */
 - (void)removeTasks;
 ```
