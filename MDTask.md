@@ -363,3 +363,156 @@ idx：当前元素的索引
 - (MDTaskGroup *_Nullable)mdt_taskGroupWithObjectTask:(MArrayObjectTaskBlock _Nonnull)objectTask;
 - (MDTaskList *_Nonnull)mdt_taskListWithObjectTask:(MArrayObjectTaskBlock _Nonnull)objectTask;
 ```
+
+
+# 5. MDTask与NSDictionary
+MDTask与NSDictionary相关代码，使用NSDictionary的分类完成
+此分类提供了两个方法，可以将NSDictionary的每个元素转成子任务，并且将子任务合并成taskGroup或者taskList，taskList的执行顺序和[NSDictionary allKeys]的顺序相同。
+
+## 5.1 使用示例
+
+NSDictionary转MDTaskGroup:
+```objective-c
+//代码见测试用例MDTask/TMDTasks.m
+
+- (void)testDictionaryGroup {
+    XCTestExpectation *expectation = [self expectationWithDescription:@""];
+    NSDictionary *dictionary = @{
+                                 @"0": @"_0",
+                                 @"1": @"_1",
+                                 @"2": @"_2",
+                                 @"3": @"_3",
+                                 @"4": @"_4",
+                                 @"5": @"_5",
+                                 @"6": @"_6",
+                                 @"7": @"_7",
+                                 @"8": @"_8",
+                                 @"9": @"_9",
+                                 };
+    NSMutableDictionary *result = [NSMutableDictionary dictionaryWithCapacity:dictionary.count];
+    MDTaskGroup *tg = [dictionary lt_taskGroupWithObjectTask:^(MDTask * _Nonnull task, MDTaskFinish  _Nonnull finish, NSString * _Nonnull key, NSString *  _Nonnull obj) {
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+            result[key] = [key stringByAppendingString:obj];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                finish(task, YES);
+            });
+        });
+    }];
+    
+    [tg runWithFinish:^(__kindof MDTask *task, BOOL succeed) {
+        NSLog(@"%@", result);
+        [expectation fulfill];
+    }];
+    
+    [self waitForExpectationsWithTimeout:3 handler:nil];
+}
+```
+
+NSDictionary转MDTaskList:
+```objective-c
+//代码见测试用例MDTask/TMDTasks.m
+- (void)testDictionaryList {
+    XCTestExpectation *expectation = [self expectationWithDescription:@""];
+    NSDictionary *dictionary = @{
+                                 @"0": @"_0",
+                                 @"1": @"_1",
+                                 @"2": @"_2",
+                                 @"3": @"_3",
+                                 @"4": @"_4",
+                                 @"5": @"_5",
+                                 @"6": @"_6",
+                                 @"7": @"_7",
+                                 @"8": @"_8",
+                                 @"9": @"_9",
+                                 };
+    NSMutableDictionary *result = [NSMutableDictionary dictionaryWithCapacity:dictionary.count];
+    MDTaskList *tg = [dictionary lt_taskListWithObjectTask:^(MDTask * _Nonnull task, MDTaskFinish  _Nonnull finish, NSString * _Nonnull key, NSString *  _Nonnull obj, NSUInteger idx) {
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+            result[key] = [key stringByAppendingString:obj];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                finish(task, YES);
+            });
+        });
+    }];
+    
+    [tg runWithFinish:^(__kindof MDTask *task, BOOL succeed) {
+        NSLog(@"%@", result);
+        [expectation fulfill];
+    }];
+    
+    [self waitForExpectationsWithTimeout:3 handler:nil];
+}
+```
+
+## 5.2 API详细介绍
+MDictionaryKeyObjectTaskBlock
+```objective-c
+typedef void(^MDictionaryKeyObjectTaskBlock)(MDTask * _Nonnull task, MDTaskFinish _Nonnull finish, id _Nonnull key, id _Nonnull obj);
+```
+由使用者提供，此block会针对数组中的每个元素进行回调，使用者需要在这里写针对每个元素的处理任务
+task：当前子任务
+finish：当前子任务的finishBlock，需要用户在处理完当前元素后手动调用
+key: 当前元素的key
+obj：当前元素
+
+MDictionaryIdxKeyObjectTaskBlock
+```objective-c
+typedef void(^MDictionaryIdxKeyObjectTaskBlock)(MDTask * _Nonnull task, MDTaskFinish _Nonnull finish, id _Nonnull key, id _Nonnull obj, NSUInteger idx);
+```
+由使用者提供，此block会针对数组中的每个元素进行回调，使用者需要在这里写针对每个元素的处理任务
+task：当前子任务
+finish：当前子任务的finishBlock，需要用户在处理完当前元素后手动调用
+key: 当前元素的key
+obj：当前元素
+idx：当前元素的key在[NSDictionary allKeys]数组中的索引
+
+字典转taskGroup、taskList
+```objective-c
+- (MDTaskGroup *_Nullable)mdt_taskGroupWithObjectTask:(MDictionaryKeyObjectTaskBlock _Nonnull)objectTask;
+- (MDTaskList *_Nonnull)mdt_taskListWithObjectTask:(MDictionaryIdxKeyObjectTaskBlock _Nonnull)objectTask;
+```
+
+
+# 6. MDTask与NSSet
+MDTask与NSSet相关代码，使用NSSet的分类完成
+此分类提供了两个方法，可以将NSSet的每个元素转成子任务，并且将子任务合并成taskGroup或者taskList，taskList的执行顺序和[NSSet allObjects]的顺序相同。
+
+## 6.1 使用示例
+
+NSDictionary转MDTaskGroup:
+```objective-c
+//代码见测试用例MDTask/TMDTasks.m
+//TODO
+```
+
+NSDictionary转MDTaskList:
+```objective-c
+//代码见测试用例MDTask/TMDTasks.m
+//TODO
+```
+
+## 6.2 API详细介绍
+MSetObjectTaskBlock
+```objective-c
+typedef void(^MSetObjectTaskBlock)(MDTask * _Nonnull task, MDTaskFinish _Nonnull finish, id _Nonnull obj);
+```
+由使用者提供，此block会针对数组中的每个元素进行回调，使用者需要在这里写针对每个元素的处理任务
+task：当前子任务
+finish：当前子任务的finishBlock，需要用户在处理完当前元素后手动调用
+obj：当前元素
+
+MSetIdxObjectTaskBlock
+```objective-c
+typedef void(^MSetIdxObjectTaskBlock)(MDTask * _Nonnull task, MDTaskFinish _Nonnull finish, id _Nonnull obj, NSUInteger idx);
+```
+由使用者提供，此block会针对数组中的每个元素进行回调，使用者需要在这里写针对每个元素的处理任务
+task：当前子任务
+finish：当前子任务的finishBlock，需要用户在处理完当前元素后手动调用
+obj：当前元素
+idx：当前元素的key在[NSSet allObjects]数组中的索引
+
+集合转taskGroup、taskList
+```objective-c
+- (MDTaskGroup *_Nullable)mdt_taskGroupWithObjectTask:(MSetObjectTaskBlock _Nonnull)objectTask;
+- (MDTaskList *_Nonnull)mdt_taskListWithObjectTask:(MSetIdxObjectTaskBlock _Nonnull)objectTask;
+```
