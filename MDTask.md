@@ -2,7 +2,7 @@ MDTask 是一款任务管理工具。可以对任务进行并发、顺序执行�
 
 # 1. MDTask
 
-## 1.1 使用Demo
+## 1.1 使用示例
 #### 创建任务
 ```objective-c
 //代码见测试用例MDTask/TMDTask.m
@@ -104,7 +104,7 @@ typedef void (^MDTaskCancelBlock)(MDTask *task);
 
 
 # 2. MDTaskGroup
-## 2.1 使用Demo
+## 2.1 使用示例
 
 #### 创建任务
 ```objective-c
