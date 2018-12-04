@@ -1,4 +1,4 @@
-MDListener是一个高扩展性的、易用的监听者模式的实现
+MDProtocolImplementation是通过runtime实现对协议方法的默认实现
 
 ### 使用说明
 
