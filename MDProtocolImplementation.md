@@ -33,8 +33,8 @@ TListenerLoginModule: 登录模块（被监听者）
 }
 ```
 
-使用```@implementationProtocol(MVVMViewModel)```代替```@implementation MVVMViewModel```
-实现协议中的方法，如果其他遵守MVVMViewModel协议的类为实现该协议方法，会默认执行此处的实现
+使用```@implementationProtocol(MVVMViewModel)```代替```@implementation MVVMViewModel```。
+实现协议中的方法，如果其他遵守MVVMViewModel协议的类为实现该协议方法，会默认执行此处的实现。
 
 #### 3. 在遵守MVVMViewModel协议的实现文件中```__ImplementationProtocol__```实现协议方法的默认实现
 
