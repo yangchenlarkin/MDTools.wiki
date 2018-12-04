@@ -21,25 +21,34 @@ TListenerLoginModule: 登录模块（被监听者）
 @end
 ```
 
+创建的MVVMViewModel协议中有一个协议方法
+
 #### 2. 实现文件中引入ProtocolImplementation.h
 
 ```objective-c
 @implementationProtocol(MVVMViewModel)
 
 - (void)viewModelDidLoad {
-
+    // Default implementation
 }
 ```
 
-其中，listeners的类型为一个泛型，它只接受其指定类型的实例作为监听者。在Demo中，也就是实现了TMDListenerLoginNotification协议的实例对象。这在后续步骤中也会提及。
+使用```@implementationProtocol(MVVMViewModel)```代替```@implementation MVVMViewModel```
+实现协议中的方法，如果其他遵守MVVMViewModel协议的类为实现该协议方法，会默认执行此处的实现
 
-
-#### 3. 在遵守MVVMViewModel协议的实现文件中
+#### 3. 在遵守MVVMViewModel协议的实现文件中```__ImplementationProtocol__```实现协议方法的默认实现
 
 ```objective-c
+@interface MDMVVMViewDemoModel : NSObject <MVVMViewModel>
+
+@end
+
 @implementation MDMVVMViewDemoModel
 
 __ImplementationProtocol__
 
 @end
 ```
+
+
+
