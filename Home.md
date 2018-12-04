@@ -12,8 +12,8 @@ MDListener是一个轻量级的观察者管理模块，MDListener在消息通知
 
 [MDListener文档](https://github.com/yangchenlarkin/MDTools/wiki/MDListener)
 
-## MDListener
+## MDProtocolImplementation
 
-MDListener是一个轻量级的观察者管理模块，MDListener在消息通知机制上采取的策略是，被观察者通过协议定义观察者接受消息的方法，观察者实现方法来接受消息。
+MDProtocolImplementation是一个轻量级的观察者管理模块，MDProtocolImplementation在消息通知机制上采取的策略是，被观察者通过协议定义观察者接受消息的方法，观察者实现方法来接受消息。
 
-[MDListener文档](https://github.com/yangchenlarkin/MDTools/wiki/)
+[MDProtocolImplementation文档](https://github.com/yangchenlarkin/MDTools/wiki/MDProtocolImplementation)
