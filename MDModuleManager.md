@@ -474,3 +474,8 @@ __ImplementationProtocol__
 ```
 
 
+## 其他
+[API说明文档](https://github.com/yangchenlarkin/MDTools/wiki/MDModuleManager%E6%8E%A5%E5%8F%A3%E8%AF%B4%E6%98%8E)
+
+
+
