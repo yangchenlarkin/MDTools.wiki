@@ -1,5 +1,9 @@
 # MDModuleManager
 
+MDModuleManager依赖：
+协议默认实现MDProtocolImplementation[文档](https://github.com/yangchenlarkin/MDTools/wiki/MDProtocolImplementation)
+面向切面MDAspects[文档]()
+
 ## 综述
 
 
