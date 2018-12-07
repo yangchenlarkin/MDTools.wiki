@@ -2,6 +2,10 @@
 
 MDAspects是一系列面向切面的方法。他是NSObject的分类。可以在类实例方法的执行前、执行后添加一些逻辑。只需要引用头文件NSObject+Aspects.h即可。
 
+MDAspects基于Aspects:
+
+https://github.com/steipete/Aspects
+
 ***PS: dealloc方法只能在其执行前添加逻辑***
 
 # api介绍
