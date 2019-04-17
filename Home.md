@@ -7,27 +7,23 @@ MDTools是一个工具集合，目前开源了五个工具：
 
 3.可以实现“协议默认实现”的模块MDProtocolImplementation
 
-4.面向切面工具MDAspects
-
-5.模块管理框架MDModuleManager
+4.模块管理框架MDModuleManager
 
 ## 安装
 
 你可以一次安装所有模块：
 
-    pod 'MDTools', '~>0.0.6'
+    pod 'MDTools', '~>0.0.7'
 
 也可以单独安装子模块:
 
-    pod 'MDTools/MDTask', '~>0.0.6'
+    pod 'MDTools/MDTask', '~>0.0.7'
 
-    pod 'MDTools/MDListener', '~>0.0.6'
+    pod 'MDTools/MDListener', '~>0.0.7'
 
-    pod 'MDTools/MDProtocolImplementation', '~>0.0.6'
+    pod 'MDTools/MDProtocolImplementation', '~>0.0.7'
 
-    pod 'MDTools/MDAspects', '~>0.0.6'
-
-    pod 'MDTools/MDModuleManager', '~>0.0.6'
+    pod 'MDTools/MDModuleManager', '~>0.0.7'
 
 ## 1.MDTask
 
@@ -48,13 +44,7 @@ MDProtocolImplementation能实现对协议的默认实现，遵循这类协议�
 [MDProtocolImplementation文档](https://github.com/yangchenlarkin/MDTools/wiki/MDProtocolImplementation)
 
 
-## 4.MDAspects
-
-MDAspects是一系列面向切面的方法。他是NSObject的分类。可以在类实例方法的执行前、执行后添加一些逻辑。只需要引用头文件NSObject+Aspects.h即可。
-
-[MDAspects文档](https://github.com/yangchenlarkin/MDTools/wiki/MDAspects)
-
-## 5.MDModuleManager
+## 4.MDModuleManager
 
 ModuleManager是一款处理界面模块化的架构。他具备高度封装、业务逻辑高度分离等特性，还能使得界面间跳转逻辑单独分离，从而达到界面功能高度复用，无需为流程的改动、增减而重写界面代码的效果。
 
