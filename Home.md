@@ -13,17 +13,17 @@ MDTools是一个工具集合，目前开源了五个工具：
 
 你可以一次安装所有模块：
 
-    pod 'MDTools', '~>0.0.7'
+    pod 'MDTools', '~>0.0.9'
 
 也可以单独安装子模块:
 
-    pod 'MDTools/MDTask', '~>0.0.7'
+    pod 'MDTools/MDTask', '~>0.0.9'
 
-    pod 'MDTools/MDListener', '~>0.0.7'
+    pod 'MDTools/MDListener', '~>0.0.9'
 
-    pod 'MDTools/MDProtocolImplementation', '~>0.0.7'
+    pod 'MDTools/MDProtocolImplementation', '~>0.0.9'
 
-    pod 'MDTools/MDModuleManager', '~>0.0.7'
+    pod 'MDTools/MDModuleManager', '~>0.0.9'
 
 ## 1.MDTask
 
