@@ -7,9 +7,18 @@
 3.请重写此方法，而不是调用此方法。如果想得到第一个界面，可以调用ModuleManager.rootViewController
 
 ---
-### @property (nonatomic, strong) UINavigationController *navigationController;
+### - (void)didLoadNavigationController;
 
-此方法用来获取、设置ModuleManager所以来的NavigationController
+1.此方法在绑定navigationController后会立即被调用
+
+2.在此方法中对NavigationController进行定制
+
+3.注意，其他Module也可能会对Navigation进行定制，你需要处理好他们之间的关系
+
+---
+### @property (nonatomic, readonly) UINavigationController *navigationController;
+
+此方法用来获取ModuleManager所依赖的NavigationController
 
 **PS:**
 
