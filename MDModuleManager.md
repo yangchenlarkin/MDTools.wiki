@@ -2,7 +2,7 @@ MDModuleManager依赖：
 
 1.协议默认实现MDProtocolImplementation [查看介绍](https://github.com/yangchenlarkin/MDTools/wiki/MDProtocolImplementation)
 
-2.面向切面MDAspects [查看介绍](https://github.com/yangchenlarkin/MDTools/wiki/MDAspects)
+2.面向切面Aspects [查看介绍](https://github.com/steipete/Aspects)
 
 ## 综述
 
@@ -33,7 +33,7 @@ ModuleManager 可以被推入（Push），也可以作为一个整体被弹出�
 
 ### 5.业务逻辑分离
 
-在传统的MVC框架中，当我们从模块A的某个界面a1，跳转到模块B的时候，有时候需要根据业务B的数据情况，跳转不同的界面，作为模块B的初识界面。这时候不可避免的要在界面a1去获取这些业务B的数据。而ModuleManager解决了这个问题。步骤如下：
+在传统的MVC框架中，当我们从模块A的某个界面a1，跳转到模块B的时候，有时候需要根据业务B的数据情况，跳转不同的界面，作为模块B的初始界面。这时候不可避免的要在界面a1去获取这些业务B的数据。而ModuleManager解决了这个问题。步骤如下：
 
 1.而ModuleManager提供了预处理方法如下，模块B重写此方法，获取数据，记录在模块B的属性中，最后回调finish()。
 
@@ -112,10 +112,8 @@ __ImplementationProtocol__
 ```objective-c
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     self.window = [[UIWindow alloc] init];
-    MDMMImageModuleManager *homeModuleManager = [[MDMMImageModuleManager alloc] init];
-    UINavigationController *navigationController = [[UINavigationController alloc] initWithRootViewController:homeModuleManager.rootViewController];
-    homeModuleManager.navigationController = navigationController;
-    self.window.rootViewController = navigationController;
+    MDMMImageModuleManager *homeModuleManager = [[MDMMImageModuleManager alloc] initWithNavigationController:nil];
+    self.window.rootViewController = homeModuleManager.navigationController;
     
     [self.window makeKeyAndVisible];
     return YES;
@@ -132,9 +130,8 @@ __ImplementationProtocol__
 }
 
 - (void)push {
-    MDMMImageModuleManager *moduleManager = [[MDMMImageModuleManager alloc] init];
-    moduleManager.navigationController = self.navigationController;
-    [self.navigationController pushViewController:moduleManager.rootViewController animated:YES];
+    MDMMImageProcess1 *mm = [[MDMMImageProcess1 alloc] initWithImage:self.imageView.image navigationController:self.navigationController];
+    [self.navigationController pushViewController:mm.rootViewController animated:YES];
 }
 ```
 
@@ -148,8 +145,7 @@ __ImplementationProtocol__
 }
 
 - (void)process1 {
-    MDMMImageProcess1 *mm = [[MDMMImageProcess1 alloc] initWithImage:self.imageView.image];
-    mm.navigationController = self.navigationController;
+    MDMMImageProcess1 *mm = [[MDMMImageProcess1 alloc] initWithImage:self.imageView.image navigationController:self.navigationController];
     [self.moduleManager pushSubModuleManager:mm animated:YES];
     //...
 }
@@ -250,7 +246,7 @@ MDMMImageProcess3<MDModuleManager> //1.先到剪裁页面进行图片剪裁，2.
 
 ```objective-c
 @property (nonatomic, copy) void (^didFinish)(UIImage *image);
-- (instancetype)initWithImage:(UIImage *)image;
+- (instancetype)initWithImage:(UIImage *)image navigationController:(UINavigationController *)navigationController;
 ```
 
 
@@ -263,8 +259,8 @@ PS:记得使用 ***__ImplementationProtocol__*** 来接入MDModuleManager的默�
 @implementation MDMMImageProcess1
 __ImplementationProtocol__
 
-- (instancetype)initWithImage:(UIImage *)image {
-    if (self = [super init]) {
+- (instancetype)initWithImage:(UIImage *)image navigationController:(UINavigationController *)navigationController {
+    if (self = [self initWithNavigationController:navigationController]) {
         self.originImage = image;
     }
     return self;
@@ -295,8 +291,8 @@ PS:记得使用 ***__ImplementationProtocol__*** 来接入MDModuleManager的默�
 @implementation MDMMImageProcess2
 __ImplementationProtocol__
 
-- (instancetype)initWithImage:(UIImage *)image {
-    if (self = [super init]) {
+- (instancetype)initWithImage:(UIImage *)image navigationController:(UINavigationController *)navigationController {
+    if (self = [self initWithNavigationController:navigationController]) {
         self.originImage = image;
     }
     return self;
@@ -353,8 +349,8 @@ PS:记得使用 ***__ImplementationProtocol__*** 来接入MDModuleManager的默�
 @implementation MDMMImageProcess3
 __ImplementationProtocol__
 
-- (instancetype)initWithImage:(UIImage *)image {
-    if (self = [super init]) {
+- (instancetype)initWithImage:(UIImage *)image navigationController:(UINavigationController *)navigationController {
+    if (self = [self initWithNavigationController:navigationController]) {
         self.originImage = image;
     }
     return self;
@@ -419,9 +415,7 @@ __ImplementationProtocol__
 
 - (void)process1 {
     //创建ModuleManager
-    MDMMImageProcess1 *mm = [[MDMMImageProcess1 alloc] initWithImage:self.imageView.image];
-    //绑定NavigationController
-    mm.navigationController = self.navigationController;
+    MDMMImageProcess1 *mm = [[MDMMImageProcess1 alloc] initWithImage:self.imageView.image navigationController:self.navigationController];
     //推入ModuleManager
     [self.moduleManager pushSubModuleManager:mm animated:YES];
     
@@ -441,8 +435,7 @@ __ImplementationProtocol__
 }
 
 - (void)process2 {
-    MDMMImageProcess2 *mm = [[MDMMImageProcess2 alloc] initWithImage:self.imageView.image];
-    mm.navigationController = self.navigationController;
+    MDMMImageProcess2 *mm = [[MDMMImageProcess2 alloc] initWithImage:self.imageView.image navigationController:self.navigationController];
     [self.moduleManager pushSubModuleManager:mm animated:YES];
     __weak typeof(self) _w_self = self;
     __weak typeof(mm) _w_mm = mm;
@@ -456,8 +449,7 @@ __ImplementationProtocol__
 }
 
 - (void)process3 {
-    MDMMImageProcess3 *mm = [[MDMMImageProcess3 alloc] initWithImage:self.imageView.image];
-    mm.navigationController = self.navigationController;
+    MDMMImageProcess3 *mm = [[MDMMImageProcess3 alloc] initWithImage:self.imageView.image navigationController:self.navigationController];
     [self.moduleManager pushSubModuleManager:mm animated:YES];
     __weak typeof(self) _w_self = self;
     __weak typeof(mm) _w_mm = mm;
